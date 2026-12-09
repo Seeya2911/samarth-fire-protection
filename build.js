@@ -10,6 +10,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { execSync } = require('child_process');
 let marked = null;
 try { ({ marked } = require('marked')); } catch (e) { /* only needed for .md pages */ }
@@ -37,6 +38,10 @@ if (!fs.existsSync(layoutPath)) {
   process.exit(1);
 }
 const layout = fs.readFileSync(layoutPath, 'utf8');
+const cssPath = path.join(distDir, 'css', 'styles.css');
+const cssHash = fs.existsSync(cssPath)
+  ? crypto.createHash('sha256').update(fs.readFileSync(cssPath)).digest('hex').slice(0, 8)
+  : 'dev';
 const imgManifest = fs.existsSync(imgManifestPath) ? JSON.parse(fs.readFileSync(imgManifestPath, 'utf8')) : {};
 
 // Photos withheld from public pages (docs/BUSINESS_PUBLICATION_APPROVALS.md). Never emit these.
@@ -152,7 +157,8 @@ function addAttribute(tag, name, value) {
 function removeAttr(tag, name) { return tag.replace(new RegExp('\\s+' + name + '=(["\']).*?\\1', 'i'), ''); }
 
 /** Wrap known photos in <picture> (AVIF → WebP → original), set REAL width/height, add loading hints. */
-function enhanceImages(html) {
+function enhanceImages(html, options = {}) {
+  const skipHeroFetchPriority = Boolean(options.skipHeroFetchPriority);
   let firstContentImageSeen = false;
   return splitScripts(html, part => part.replace(/<img\b[^>]*>/gi, tag => {
     const src = getAttr(tag, 'src');
@@ -168,7 +174,7 @@ function enhanceImages(html) {
     else if (!firstContentImageSeen) {
       firstContentImageSeen = true;
       next = addAttribute(next, 'loading', 'eager');
-      next = addAttribute(next, 'fetchpriority', 'high');
+      if (!skipHeroFetchPriority) next = addAttribute(next, 'fetchpriority', 'high');
     } else next = addAttribute(next, 'loading', 'lazy');
     if (!entry || !entry.variants) return next;
     const set = key => entry.variants.filter(v => v[key]).map(v => '/img/' + v[key] + ' ' + v.width + 'w').join(', ');
@@ -384,21 +390,21 @@ const CTA_BLOCK = (heading, text) => `
     </div>
 
     <!-- Company Contact Details -->
-    <div class="mt-6 pt-5 border-t border-[#E8DAD2] flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono text-[#817572]">
+    <div class="mt-6 pt-5 border-t border-[#E8DAD2] flex flex-wrap gap-x-6 gap-y-2 text-xs font-mono text-[#6B5F5B]">
       <span class="flex items-center gap-1.5">
         <strong class="text-[#554B49]">Email:</strong> <a href="mailto:samarthfireprotectionsystem@gmail.com" class="hover:text-[#9E2127] underline">samarthfireprotectionsystem@gmail.com</a>
       </span>
       <span class="flex items-center gap-1.5">
         <strong class="text-[#554B49]">Call:</strong> <a href="tel:+919967101472" class="hover:text-[#9E2127] underline">+91 9967101472</a> / <a href="tel:+918097247249" class="hover:text-[#9E2127] underline">+91 8097247249</a>
       </span>
-      <span class="text-[#817572]">Malad (East), Mumbai – 400097</span>
+      <span class="text-[#6B5F5B]">Malad (East), Mumbai – 400097</span>
     </div>
   </div>
 </div>`;
 
 const AUTHOR_BLOCK = `
 <aside class="mt-8 flex gap-4 items-start rounded-2xl border border-slate-200 bg-slate-50 p-5" aria-label="About the publisher">
-  <img src="logo.png" alt="Samarth Fire Protection System emblem" width="48" height="48" class="h-12 w-12 object-contain flex-shrink-0">
+  <picture><source type="image/webp" srcset="/logo.webp"><img src="logo.png" alt="Samarth Fire Protection System emblem" width="48" height="48" class="h-12 w-12 object-contain flex-shrink-0"></picture>
   <div class="text-sm text-slate-600 leading-relaxed"><strong class="text-slate-900">Published by Samarth Fire Protection System</strong> — a Class D licensed fire agency (Licence No. ${LICENCE_NO}, Directorate of Maharashtra Fire &amp; Emergency Services) based in Malad East, Mumbai. Principal consultant: <a href="founder.html" class="text-red-700 font-semibold underline">Sameer M. Kangutkar</a>.</div>
 </aside>
 <p class="mt-6 text-xs text-slate-500 leading-relaxed">This article is general information. It is not legal advice, an emergency-response instruction, a substitute for approved site drawings or a fire-safety certificate. Requirements depend on the building, its occupancy and the current rules of the competent authority — always confirm with the Directorate of Maharashtra Fire &amp; Emergency Services or a licensed agency.</p>`;
@@ -643,7 +649,8 @@ for (const p of pages) {
   html = html.replace(/\{\{schema\}\}/g, () => JSON.stringify(schema).replace(/</g, '\\u003c'));
   html = html.replace(/\{\{(content|scripts)\}\}/g, (m, k) => (k === 'content' ? content.trim() : (fm.scripts || '')));
   html = toRootRelativeLinks(html);
-  html = enhanceImages(html);
+  html = html.replace(/href="\/css\/styles\.css"/g, 'href="/css/styles.css?v=' + cssHash + '"');
+  html = enhanceImages(html, { skipHeroFetchPriority: p.slug === 'index' });
   compiled[p.file] = html;
   fs.writeFileSync(path.join(distDir, p.file), html, 'utf8');
   console.log('Compiled HTML: ' + p.file);

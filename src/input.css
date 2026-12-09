@@ -172,6 +172,12 @@
   img { @apply bg-transparent; }
   img[alt=""] { @apply bg-transparent; }
   :focus-visible { outline: 2px solid #9E2127; outline-offset: 2px; }
+  @supports not (-webkit-background-clip: text) {
+    .bg-clip-text.text-transparent { color: #9E2127; }
+  }
+  @supports not (selector(::marker)) {
+    .prose-guide li { color: #554B49; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   }
@@ -221,7 +227,7 @@
 
 /* Samarth Figma-aligned visual refresh — layout only; preserve all content. */
 @layer base {
- :root { --samarth-red:#9E2127; --samarth-gold:#E8AE36; --samarth-cream:#FAF7F2; --samarth-blush:#F6ECE8; --samarth-sand:#F1E6D8; --samarth-rose:#E9D4D0; --samarth-text:#554B49; --samarth-muted:#817572; }
+ :root { --samarth-red:#9E2127; --samarth-gold:#E8AE36; --samarth-cream:#FAF7F2; --samarth-blush:#F6ECE8; --samarth-sand:#F1E6D8; --samarth-rose:#E9D4D0; --samarth-text:#554B49; --samarth-muted:#6B5F5B; }
  body { background-color:var(--samarth-cream); color:var(--samarth-text); }
  ::selection { background:var(--samarth-rose); color:var(--samarth-red); }
 }
@@ -253,7 +259,7 @@
  .bg-slate-950.text-white,.bg-slate-900.text-white,.bg-slate-800.text-white { color:#554B49 !important; }
  .text-slate-900 { color:#554B49; }
  .text-slate-800,.text-slate-700 { color:#665A55; }
- .text-slate-600,.text-slate-500 { color:#817572; }
+ .text-slate-600,.text-slate-500 { color:#6B5F5B; }
  .text-red-700,.text-red-800,.text-orange-700,.text-orange-800 { color:#9E2127; }
  .text-orange-300,.text-amber-300,.text-amber-400 { color:#9A6D13 !important; }
  .hover\\:bg-slate-50:hover { background-color:#F6ECE8; }

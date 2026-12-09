@@ -33,7 +33,7 @@ module.exports = {
           borderSubtle: '#E8DAD2',// Slate 200
           textHead: '#554B49',    // Deep Slate 900
           textBody: '#665A55',    // Slate 700
-          textMuted: '#817572',   // Slate 500
+          textMuted: '#6B5F5B',   // Slate 500 (WCAG AA compliant)
 
           // Legacy Mappings for Seamless Compatibility
           ember: '#EA580C',
@@ -43,7 +43,7 @@ module.exports = {
           maroon: '#B91C1C',
           maroonDark: '#991B1B',
           charcoalDark: '#554B49',
-          charcoalLight: '#817572',
+          charcoalLight: '#6B5F5B',
           paper: '#F1E6D8',
           ivory: '#FAF7F2',
           slateBg: '#F6ECE8',

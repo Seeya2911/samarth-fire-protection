@@ -107,6 +107,12 @@ const WITHHELD = new Set(['client_society_assembly.jpg', 'client_cpr_training.jp
   for (const s of [32, 180, 192, 512]) {
     await sharp(logo).resize(s, s, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 0 } }).png({ compressionLevel: 9 }).toFile(path.join(outDir, `icon-${s}.png`));
   }
+
+  // WebP variants of header/footer brand marks (originals kept in SKIP for JSON-LD / OG generation)
+  await sharp(logo).webp({ quality: 85, effort: 5 }).toFile(path.join(root, 'logo.webp'));
+  const logoNameSrc = fs.existsSync(path.join(root, 'src', 'pages', 'logo_name.png')) ? path.join(root, 'src', 'pages', 'logo_name.png') : path.join(root, 'logo_name.png');
+  await sharp(logoNameSrc).webp({ quality: 85, effort: 5 }).toFile(path.join(root, 'logo_name.webp'));
+
   fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
   console.log('Wrote img/manifest.json');
 })().catch(e => { console.error(e); process.exit(1); });
